@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chronicles | AI Story Engine</title>
+  <meta name="description" content="27,000+ Realities. 1 Prompt. Weave History and Speculation into Lore." />
+
+  <!-- Fix for missing favicon 404 -->
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📜</text></svg>" />
+
+  <!-- Modular CSS -->
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/landing.css" />
+  <link rel="stylesheet" href="css/forge.css" />
+  <link rel="stylesheet" href="css/library.css" />
+
+  <!-- Supabase CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+  <!-- Persistent Navigation Bar -->
+  <nav class="navbar glass-panel">
+    <div class="nav-brand" onclick="app.switchTab('landing')">
+      <span>📜</span> Chronicles
+    </div>
+    <div class="nav-links">
+      <a class="nav-link" id="nav-forge" onclick="app.switchTab('forge')">The Forge</a>
+      <a class="nav-link" id="nav-library" onclick="app.switchTab('library')" style="display: none">My Library</a>
+      <a class="nav-link" id="nav-profile" onclick="app.switchTab('profile')" style="display: none">Profile</a>
+      <button class="btn btn-outline" id="nav-auth-btn" onclick="appAuth.showAuthModal()">
+        Login / Sign Up
+      </button>
+    </div>
+  </nav>
+
+  <!-- UI Overlays (Toasts & Lightbox) -->
+  <div id="toast-container"></div>
+  <div id="lightbox" onclick="ui.closeLightbox(event)">
+    <span id="lightbox-close">&times;</span>
+    <img id="lightbox-img" src="" alt="Full Screen Custom Image" />
+    <button class="btn btn-primary" id="lightbox-download">
+      ⬇️ Download JPG
+    </button>
+  </div>
+
+  <!-- ==========================================
+         VIEW 1: LANDING PAGE 
+         ========================================== -->
+  <section id="view-landing" class="view-section active">
+    <!-- Dual-layer backgrounds for cross-fade -->
+    <div class="hero-bg-layer active" id="hero-layer-a"></div>
+    <div class="hero-bg-layer" id="hero-layer-b"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge">The Ultimate Story Engine</div>
+      <h1 id="hero-headline">History is Not Written.<br />It is Forged.</h1>
+      <p id="hero-subtext">
+        Combine 30 Cultures, 30 Timelines, and 34 Themes to generate
+        culturally grounded, visually stunning lore. 27,000+ Realities. 1
+        Prompt.
+      </p>
+      <button class="btn btn-primary hero-cta" onclick="app.switchTab('forge')">
+        Enter The Forge
+      </button>
+
+      <!-- Carousel Dots -->
+      <div class="hero-dots" id="hero-dots"></div>
+
+      <!-- THE CODEX (How to Use) -->
+      <div class="codex-section">
+        <div class="codex-title">How to weave top-tier realities</div>
+        <div class="codex-grid">
+          <div class="codex-card">
+            <span class="codex-step">01</span>
+            <h3>Plant the Seed</h3>
+            <p>
+              Provide a short, 1-2 sentence core concept. Be evocative.
+              Explain the "Who" and the "What", let the Engine handle the
+              "Where" and "How".
+            </p>
+          </div>
+
+          <div class="codex-card">
+            <span class="codex-step">02</span>
+            <h3>Select Parameters</h3>
+            <p>
+              Lock in the Culture, Timeline, and Theme. Our dual-agent
+              architecture will cross-reference historical data to build
+              accurate, breathtaking lore.
+            </p>
+          </div>
+
+          <div class="codex-card">
+            <span class="codex-step">03</span>
+            <h3>Ignite the Engine</h3>
+            <p>
+              Watch as the AI dynamically synthesizes the setting, plot, and
+              thematic echoes. Preload immersive, historically-grounded visual
+              portraits instantly.
+            </p>
+          </div>
+
+          <div class="codex-card">
+            <span class="codex-step">04</span>
+            <h3>Save to Archives</h3>
+            <p>
+              Log in securely to save your generated text and visual assets
+              indefinitely to your personal Cloud Library, rendering them
+              accessible anytime.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+         VIEW 2: THE FORGE (Generator)
+         ========================================== -->
+  <section id="view-forge" class="view-section">
+    <div class="container">
+      <div class="forge-header">
+        <h2>The Forge</h2>
+        <p>
+          Weave your narrative. Control the era, the people, and the emotional
+          arc.
+        </p>
+      </div>
+
+      <div class="glass-panel forge-form">
+        <form id="storyForm">
+          <div class="form-group">
+            <label for="seed_idea">📝 Story Seed Idea</label>
+            <input type="text" id="seed_idea" required minlength="10" maxlength="200"
+              placeholder="e.g. A hacker steals data from the megacorp during a blackout" />
+          </div>
+
+          <div style="
+                display: flex;
+                justify-content: flex-end;
+                margin-bottom: 1rem;
+              ">
+            <button type="button" class="btn btn-outline" onclick="forge.triggerSurprise()" style="
+                  font-size: 0.9rem;
+                  padding: 0.5rem 1rem;
+                  border-color: var(--accent-gold);
+                  color: var(--accent-gold);
+                ">
+              🎲 Surprise Me
+            </button>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="culture">🏛️ Culture</label>
+              <select id="culture" required>
+                <option value="">Select Culture...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="timeline">⏳ Timeline</label>
+              <select id="timeline" required>
+                <option value="">Select Timeline...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="theme">💭 Theme</label>
+              <select id="theme" required>
+                <option value="">Select Theme...</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dynamic Selection Context Box -->
+          <div id="selection-context" style="
+                display: none;
+                background: rgba(198, 168, 124, 0.05);
+                border-left: 3px solid var(--accent-gold);
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+                border-radius: 4px;
+              ">
+            <h4 style="
+                  color: var(--accent-gold);
+                  margin-bottom: 0.5rem;
+                  font-family: var(--font-body);
+                  font-size: 0.9rem;
+                  text-transform: uppercase;
+                ">
+              Divining the Elements...
+            </h4>
+            <p id="context-desc" style="
+                  color: #fff;
+                  font-size: 1rem;
+                  line-height: 1.5;
+                  font-style: italic;
+                "></p>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-generate" id="generateBtn">
+            ✨ Generate Reality
+          </button>
+        </form>
+      </div>
+
+      <div id="loading">
+        <div class="spinner active"></div>
+        <h3>Consulting the Oracles...</h3>
+        <p id="loading-msg">Synthesizing timelines...</p>
+      </div>
+
+      <div id="result-container" class="glass-panel">
+        <h1 class="story-title" id="res-title"></h1>
+
+        <div class="story-meta">
+          <span class="meta-chip" id="res-culture"></span>
+          <span class="meta-chip" id="res-timeline"></span>
+          <span class="meta-chip" id="res-theme"></span>
+        </div>
+
+        <div class="story-section">
+          <h3>Setting</h3>
+          <div id="res-setting-img" style="margin-bottom: 1.5rem"></div>
+          <p class="story-text" id="res-setting"></p>
+        </div>
+
+        <div class="story-section">
+          <h3>Characters</h3>
+          <div id="res-characters-imgs" class="character-grid"></div>
+          <div class="character-tags" id="res-characters"></div>
+        </div>
+
+        <div class="story-section">
+          <h3>The Lore</h3>
+          <div class="story-text" id="res-story"></div>
+        </div>
+
+        <div class="story-section">
+          <h3>Thematic Echo</h3>
+          <p class="story-text" id="res-theme-reflection" style="font-style: italic; color: var(--accent-gold)"></p>
+        </div>
+
+        <div class="media-controls">
+          <div id="audio-container">
+            <!-- Custom Audio Player Injected Here -->
+            <span style="color: var(--text-muted); font-size: 0.9rem">Audio processing...</span>
+          </div>
+          <div>
+            <button class="btn btn-outline" id="btn-export-txt" onclick="media.exportTXT()">
+              📤 Export Story (.txt)
+            </button>
+          </div>
+        </div>
+
+        <div class="story-section" style="margin-top: 3rem">
+          <div class="library-grid" id="res-images">
+            <!-- Image Gallery Injected Here by forge.js -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+         VIEW 3: THE LIBRARY (Supabase)
+         ========================================== -->
+  <section id="view-library" class="view-section">
+    <div class="container">
+      <div class="library-header" style="
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+          ">
+        <div>
+          <h2 style="margin-bottom: 0">My Archives</h2>
+          <p style="margin: 0">Lore woven and preserved in the cloud.</p>
+        </div>
+        <div style="
+              background: rgba(0, 0, 0, 0.5);
+              border: 1px solid var(--border-color);
+              border-radius: 8px;
+              padding: 0.25rem;
+              display: flex;
+              gap: 0.25rem;
+            ">
+          <button id="toggle-cards" class="btn btn-outline active" style="
+                border: none;
+                padding: 0.5rem 1rem;
+                background: var(--accent-gold);
+                color: #000;
+              " onclick="library.setViewMode('cards')">
+            📝 Chronicles
+          </button>
+          <button id="toggle-gallery" class="btn btn-outline" style="border: none; padding: 0.5rem 1rem"
+            onclick="library.setViewMode('gallery')">
+            🖼️ Gallery
+          </button>
+          <button id="toggle-favorites" class="btn btn-outline" style="border: none; padding: 0.5rem 1rem"
+            onclick="library.toggleFilterFavorites()">
+            ⭐ Favorites
+          </button>
+        </div>
+      </div>
+
+      <div id="auth-guard">
+        <h3>Unlock the Archives</h3>
+        <p>
+          Log in or Create an account to securely save and access all your
+          generated stories and artwork indefinitely.
+        </p>
+        <button class="btn btn-primary" onclick="appAuth.showAuthModal()">
+          Login to Supabase
+        </button>
+      </div>
+
+      <div class="library-grid" id="library-grid" style="display: none">
+        <!-- Saved Stories Injected Here via Supabase select() -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+         VIEW 4: PROFILE
+         ========================================== -->
+  <section id="view-profile" class="view-section">
+    <div class="container" style="max-width: 650px; margin: 0 auto;">
+      <div class="library-header text-center" style="margin-bottom: 2rem;">
+        <h2 style="font-size: 2.5rem; letter-spacing: -1px;">Agent Dossier</h2>
+        <p style="color: var(--text-muted);">Secure access to your archivist identity and preferences.</p>
+      </div>
+
+      <div id="profile-guard" style="display: none; height: 300px; justify-content: center; align-items: center;"
+        class="glass-panel">
+        <div class="text-center">
+          <h3 style="margin-bottom: 1rem;">Authentication Required</h3>
+          <button class="btn btn-primary" onclick="appAuth.showAuthModal()">Identify Personnel</button>
+        </div>
+      </div>
+
+      <div id="profile-content" style="display: none;" class="glass-panel">
+        <!-- Dossier Header -->
+        <div
+          style="display: flex; gap: 2rem; align-items: center; padding: 2.5rem; border-bottom: 1px solid var(--border-color); background: rgba(255,255,255,0.02);">
+          <div style="position: relative;">
+            <div
+              style="width: 100px; height: 100px; border-radius: 50%; overflow: hidden; border: 3px solid var(--accent-gold); box-shadow: 0 0 20px rgba(198,168,124,0.3); background: #000; position: relative; cursor: pointer;"
+              onclick="profile.editAvatar()">
+              <img id="profile-pic" src="https://api.dicebear.com/7.x/bottts/svg?seed=Scholarly"
+                style="width: 100%; height: 100%; object-fit: cover;">
+              <div
+                style="position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.6); color: #fff; font-size: 0.5rem; text-align: center; padding: 2px 0; text-transform: uppercase; letter-spacing: 1px;">
+                Edit</div>
+            </div>
+            <div
+              style="position: absolute; bottom: -5px; right: -5px; background: var(--accent-gold); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid #0a0a0a;">
+              ⭐</div>
+          </div>
+          <div style="flex: 1;">
+            <h3 id="profile-email"
+              style="color: #fff; margin-bottom: 0.5rem; font-size: 1.6rem; letter-spacing: -0.5px; word-break: break-all;">
+              scholar@chronicles.com</h3>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+              <span id="profile-tier" class="meta-chip"
+                style="background: rgba(198,168,124,0.1); border-color: var(--accent-gold); color: var(--accent-gold); font-size: 0.65rem; font-weight: bold; text-transform: uppercase;">Standard
+                Archivist</span>
+              <span id="profile-status" class="meta-chip"
+                style="background: rgba(34,197,94,0.1); border-color: #22c55e; color: #22c55e; font-size: 0.65rem; font-weight: bold;">●
+                System Active</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resource Allocation (Capacity Bar) -->
+        <div style="padding: 2rem 2.5rem 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <h4
+              style="color: var(--accent-gold); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; margin: 0;">
+              Archive Capacity</h4>
+            <span id="capacity-text" style="color: var(--text-muted); font-size: 0.8rem; font-family: monospace;">0 / 25
+              Realities</span>
+          </div>
+          <div
+            style="height: 8px; background: rgba(255,255,255,0.05); border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.02); position: relative;">
+            <div id="capacity-bar"
+              style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent-gold), var(--accent-teal)); transition: width 1s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 0 10px rgba(198,168,124,0.3);">
+            </div>
+          </div>
+        </div>
+
+        <!-- Metrics Table -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding: 1.5rem 2.5rem;">
+          <div
+            style="background: rgba(0,0,0,0.3); padding: 1.25rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); text-align: center;">
+            <span id="profile-story-count"
+              style="font-size: 2.2rem; color: #fff; font-family: var(--font-heading); display: block;">0</span>
+            <p
+              style="color: var(--text-muted); font-size: 0.6rem; text-transform: uppercase; margin: 0; letter-spacing: 1.5px; margin-top: 0.25rem;">
+              Legends Saved</p>
+          </div>
+          <div
+            style="background: rgba(0,0,0,0.3); padding: 1.25rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); text-align: center;">
+            <span id="profile-words-count"
+              style="font-size: 2.2rem; color: #fff; font-family: var(--font-heading); display: block;">0</span>
+            <p
+              style="color: var(--text-muted); font-size: 0.6rem; text-transform: uppercase; margin: 0; letter-spacing: 1.5px; margin-top: 0.25rem;">
+              Lexical volume</p>
+          </div>
+        </div>
+
+        <!-- Personnel Records (Identity Matrix) -->
+        <div style="padding: 0 2.5rem 2rem;">
+          <h4
+            style="color: var(--accent-gold); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem;">
+            Personnel Dossier</h4>
+
+          <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+            <!-- Real Name -->
+            <div class="form-group">
+              <label
+                style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Full
+                Identity</label>
+              <input type="text" id="profile-full-name" placeholder="Anonymous Scholar"
+                style="width: 100%; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 0.75rem; border-radius: 8px; color: #fff; font-size: 0.9rem;">
+            </div>
+
+            <!-- Pen Name / Signature -->
+            <div class="form-group">
+              <label
+                style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Archive
+                Signature (Pen Name)</label>
+              <input type="text" id="profile-pen-name" placeholder="The Chronicler"
+                style="width: 100%; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 0.75rem; border-radius: 8px; color: #fff; font-size: 0.9rem;">
+            </div>
+
+            <!-- Phone Number -->
+            <div class="form-group">
+              <label
+                style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Encrypted
+                Communication Cell</label>
+              <div style="display: flex; gap: 0.5rem;">
+                <select id="profile-country-code"
+                  style="width: 100px; background: #111; border: 1px solid rgba(255,255,255,0.08); padding: 0.75rem; border-radius: 8px; color: #fff; font-size: 0.9rem; appearance: none; cursor: pointer;">
+                  <option value="+1">🇺🇸 +1</option>
+                  <option value="+44">🇬🇧 +44</option>
+                  <option value="+91">🇮🇳 +91</option>
+                  <option value="+81">🇯🇵 +81</option>
+                  <option value="+61">🇦🇺 +61</option>
+                </select>
+                <input type="tel" id="profile-phone" placeholder="555-000-0000"
+                  style="flex: 1; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 0.75rem; border-radius: 8px; color: #fff; font-size: 0.9rem;">
+                <button class="btn btn-outline"
+                  style="padding: 0 1rem; font-size: 0.7rem; border-color: var(--accent-gold); color: var(--accent-gold);"
+                  onclick="profile.verifyPhone()">Verify Line</button>
+              </div>
+            </div>
+
+            <!-- Email Identity (Credential Management) -->
+            <div class="form-group"
+              style="margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1.5rem;">
+              <label
+                style="font-size: 0.7rem; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 1px;">Access
+                Credential (Email)</label>
+              <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                <input type="email" id="profile-new-email" placeholder="new-scholar@chronicles.com"
+                  style="flex: 1; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 0.75rem; border-radius: 8px; color: #fff; font-size: 0.9rem;">
+                <button class="btn btn-outline"
+                  style="padding: 0 1rem; font-size: 0.7rem; border-color: var(--accent-gold); color: var(--accent-gold);"
+                  onclick="profile.updateEmail()">Update Email</button>
+              </div>
+              <p style="font-size: 0.6rem; color: var(--text-muted); margin-top: 0.5rem;">Note: You will need to verify
+                the new address via an encrypted link.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- News/Intel Opt-in -->
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.03);">
+          <div>
+            <p style="color: #fff; margin: 0; font-size: 0.9rem;">Field Intelligence</p>
+            <p style="color: var(--text-muted); margin: 0; font-size: 0.7rem;">Receive encrypted lore drops &
+              product intel</p>
+          </div>
+          <input type="checkbox" id="profile-intel-optin"
+            style="width: 20px; height: 20px; accent-color: var(--accent-gold); cursor: pointer;">
+        </div>
+
+        <button class="btn btn-primary" id="btn-save-profile"
+          style="width: 100%; justify-content: center; padding: 1rem; font-size: 0.9rem; letter-spacing: 1px;"
+          onclick="profile.saveProfile()">Sync Personnel Data</button>
+      </div>
+    </div>
+
+    <!-- Infrastructure Actions -->
+    <div style="padding: 0 2.5rem 3rem;">
+      <h4
+        style="color: #ef4444; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(239, 68, 68, 0.1); padding-bottom: 0.5rem; opacity: 0.7;">
+        Infrastructure Control</h4>
+      <div style="display: grid; grid-template-columns: 1fr; gap: 0.75rem;">
+        <button class="btn btn-outline" id="btn-profile-reset"
+          style="justify-content: center; width: 100%; border-color: rgba(255,255,255,0.1); font-size: 0.85rem;"
+          onclick="profile.handlePasswordReset()">🔒 Rotate Credentials</button>
+        <button class="btn btn-outline"
+          style="justify-content: center; width: 100%; color: #ef4444; border-color: rgba(239, 68, 68, 0.2); font-size: 0.85rem;"
+          onclick="appAuth.showAuthModal()">❌ Terminate Session</button>
+      </div>
+      <p id="profile-joined"
+        style="font-size: 0.75rem; color: var(--text-muted); text-align: center; margin-top: 2rem; font-style: italic; opacity: 0.6;">
+        Access Initiated: ...</p>
+    </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+         LIBRARY MODAL Overlay
+         ========================================== -->
+  <div id="library-modal" class="library-modal" onclick="if (event.target === this) library.closeModal();">
+    <div class="modal-content">
+      <span class="modal-close" onclick="library.closeModal()">&times;</span>
+      <div class="modal-header">
+        <div style="
+              display: flex;
+              justify-content: space-between;
+              align-items: flex-start;
+              margin-bottom: 0.5rem;
+            ">
+          <h2 id="lm-title" class="modal-title" style="margin-bottom: 0"></h2>
+          <div style="display: flex; gap: 0.5rem">
+            <button id="zen-mode-btn" class="btn btn-outline" onclick="library.toggleZenMode()" style="
+                  padding: 0.5rem 1rem;
+                  border-color: rgba(255, 255, 255, 0.2);
+                ">
+              🧘 Zen Mode
+            </button>
+            <button class="btn btn-outline" onclick="media.exportTXT()" style="
+                  margin-right: 2rem;
+                  padding: 0.5rem 1rem;
+                  border-color: rgba(255, 255, 255, 0.2);
+                ">
+              📥 Export TXT
+            </button>
+          </div>
+        </div>
+        <div id="lm-meta" style="display: flex; gap: 0.75rem; flex-wrap: wrap"></div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section" id="lm-audio-section">
+          <h3>Audio Weave</h3>
+          <div id="lm-audio" style="
+                background: rgba(255, 255, 255, 0.02);
+                padding: 1rem;
+                border-radius: 8px;
+                border: 1px solid rgba(255, 255, 255, 0.05);
+              "></div>
+        </div>
+        <div class="modal-section">
+          <h3>Setting</h3>
+          <div id="lm-setting-img"></div>
+          <p id="lm-setting" class="modal-text"></p>
+        </div>
+        <div class="modal-section">
+          <h3>Characters</h3>
+          <div id="lm-characters" class="modal-char-grid"></div>
+        </div>
+        <div class="modal-section">
+          <h3>The Lore</h3>
+          <div id="lm-story" class="modal-text" style="white-space: pre-wrap"></div>
+        </div>
+        <div class="modal-section">
+          <h3>Thematic Echo</h3>
+          <p id="lm-theme-reflection" class="modal-text" style="font-style: italic; color: var(--accent-gold)"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+         GLOBAL AMBIENT AUDIO PLAYER
+         ========================================== -->
+  <div id="ambient-audio-player" class="glass-panel" style="
+        display: none;
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 10000;
+        padding: 1rem;
+        border-radius: 12px;
+        border: 1px solid rgba(198, 168, 124, 0.3);
+        background: rgba(10, 10, 10, 0.85);
+        backdrop-filter: blur(15px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        width: 320px;
+        flex-direction: column;
+        gap: 0.5rem;
+      ">
+    <div style="
+          display: flex;
+          justify-content: space-between;
+          width: 100%;
+          align-items: center;
+        ">
+      <h4 id="ambient-audio-title" style="
+            margin: 0;
+            font-size: 0.9rem;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 250px;
+          ">
+        Playing Audio
+      </h4>
+      <span style="
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            line-height: 1;
+            transition: color 0.2s;
+          " onmouseover="this.style.color = '#ef4444'" onmouseout="this.style.color = 'var(--text-muted)'"
+        onclick="media.stopAmbientAudio()">&times;</span>
+    </div>
+    <audio id="ambient-audio-element" controls
+      style="width: 100%; height: 35px; outline: none; border-radius: 6px"></audio>
+  </div>
+
+  <!-- Core Domains -->
+  <!-- Order matters since we aren't using a Bundler like Webpack for simplicity -->
+  <script src="js/components/ui.js"></script>
+  <script src="js/components/media.js"></script>
+  <script src="js/components/hero-carousel.js"></script>
+  <script src="js/api/api.js"></script>
+  <script src="js/core/auth.js"></script>
+  <script src="js/pages/forge.js"></script>
+  <script src="js/pages/library.js"></script>
+  <script src="js/pages/profile.js"></script>
+  <script src="js/core/app.js"></script>
+</body>
+
+</html>

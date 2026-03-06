@@ -1,0 +1,78 @@
+/* =========================================================================
+   main.css - Core variables, typography, and base layout resets.
+   ========================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+:root {
+    /* Color Palette - Deep Dark Mode */
+    --bg-dark: #0f1115;
+    --bg-card: rgba(22, 26, 32, 0.7);
+    --border-color: rgba(255, 255, 255, 0.08);
+
+    /* Accents */
+    --accent-gold: #c6a87c;
+    --accent-glow: rgba(198, 168, 124, 0.3);
+    --accent-teal: #4facfe;
+
+    /* Text */
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+
+    /* Typography */
+    --font-heading: 'Cinzel', serif;
+    --font-body: 'Inter', sans-serif;
+
+    /* Spacing & Layout */
+    --container-width: 1200px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-body);
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+/* Glassmorphism Utilities */
+.glass-panel {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+/* Container */
+.container {
+    max-width: var(--container-width);
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+/* Typography Base */
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+}
+
+a {
+    color: var(--accent-gold);
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+a:hover {
+    color: #fff;
+    text-shadow: 0 0 10px var(--accent-glow);
+}

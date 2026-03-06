@@ -1,0 +1,243 @@
+/* =========================================================================
+   landing.css - The Hero Section and Immersive Background
+   ========================================================================= */
+
+#view-landing {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding-top: 0;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Dual-Layer Carousel Backgrounds */
+.hero-bg-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: -2;
+    opacity: 0;
+    transform: scale(1.02);
+    animation: slowZoom 20s infinite alternate linear;
+    transition: opacity 1.5s ease-in-out;
+}
+
+.hero-bg-layer.active {
+    opacity: 1;
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, rgba(15, 17, 21, 0.2) 0%, rgba(15, 17, 21, 0.85) 70%, rgba(15, 17, 21, 1) 100%);
+    z-index: -1;
+}
+
+@keyframes slowZoom {
+    0% {
+        transform: scale(1.02);
+    }
+
+    100% {
+        transform: scale(1.06);
+    }
+}
+
+/* Text Transition Animations */
+.hero-text-exit {
+    opacity: 0 !important;
+    transform: translateY(-15px) !important;
+    transition: opacity 0.4s ease, transform 0.4s ease !important;
+}
+
+.hero-text-enter {
+    animation: heroTextReveal 0.8s ease-out forwards;
+}
+
+@keyframes heroTextReveal {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Carousel Indicator Dots */
+.hero-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+}
+
+.hero-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hero-dot:hover {
+    background: rgba(255, 255, 255, 0.5);
+    transform: scale(1.2);
+}
+
+.hero-dot.active {
+    background: var(--accent-gold);
+    box-shadow: 0 0 8px rgba(198, 168, 124, 0.6);
+    transform: scale(1.3);
+    border-color: var(--accent-gold);
+}
+
+.hero-content {
+    text-align: center;
+    max-width: 800px;
+    padding: 3rem;
+    z-index: 10;
+    margin-top: 50px;
+}
+
+.hero-badge {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--accent-gold);
+    color: var(--accent-gold);
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 2rem;
+    text-transform: uppercase;
+    background: rgba(198, 168, 124, 0.05);
+}
+
+.hero-content h1 {
+    font-size: 4.5rem;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(to right, #fff, var(--text-muted));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+}
+
+.hero-content p {
+    font-size: 1.4rem;
+    color: var(--text-muted);
+    margin-bottom: 3rem;
+    font-weight: 300;
+}
+
+.hero-cta {
+    font-size: 1.2rem;
+    padding: 1rem 3rem;
+    border-radius: 50px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4rem;
+}
+
+/* =========================================================================
+   The Codex (How to Use Section)
+   ========================================================================= */
+.codex-section {
+    margin-top: 2rem;
+    text-align: left;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.codex-title {
+    font-size: 1.2rem;
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(198, 168, 124, 0.2);
+    padding-bottom: 0.5rem;
+}
+
+.codex-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.codex-card {
+    background: rgba(15, 17, 21, 0.7);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+}
+
+.codex-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(198, 168, 124, 0.05), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+}
+
+.codex-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(198, 168, 124, 0.5);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(198, 168, 124, 0.05);
+}
+
+.codex-card:hover::before {
+    transform: translateX(100%);
+}
+
+.codex-step {
+    color: var(--accent-gold);
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    opacity: 0.3;
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-weight: bold;
+}
+
+.codex-card h3 {
+    color: #fff;
+    font-size: 1.1rem;
+    margin-bottom: 0.8rem;
+    font-weight: 500;
+}
+
+.codex-card p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 0;
+}
