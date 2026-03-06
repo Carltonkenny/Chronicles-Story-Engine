@@ -1,11 +1,4 @@
-# Stage 1: Build the backend requirements
-FROM python:3.11-slim as backend-builder
-
-WORKDIR /app
-COPY Chronicles-Engine/backend/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Stage 2: Final Image
+# Final stage only for lean production
 FROM python:3.11-slim
 
 # Install Nginx
@@ -17,17 +10,22 @@ WORKDIR /app
 COPY Chronicles-Engine/backend/ /app/backend/
 RUN pip install --no-cache-dir -r /app/backend/requirements.txt
 
-# Copy Frontend to Nginx directory
+# Copy Frontend
 COPY Chronicles-Frontend/ /usr/share/nginx/html/
-# Use our custom Nginx config
-COPY Chronicles-Frontend/nginx.conf /etc/nginx/sites-available/default
+# Use local script and config
+COPY Chronicles-Frontend/nginx.conf /etc/nginx/conf.d/default.conf
+# Ensure the default site is not blocking our config
+RUN rm -f /etc/nginx/sites-enabled/default
 
-# Create a startup script (Frontend Proxy + Backend Engine)
-RUN printf "#!/bin/bash\nnginx\ncd /app/backend && uvicorn main:app --host 0.0.0.0 --port 2000\n" > /app/start.sh
+# Copy and set permissions for startup script
+COPY render_start.sh /app/start.sh
 RUN chmod +x /app/start.sh
+
+# Fix Windows line endings in script if necessary
+RUN sed -i 's/\r$//' /app/start.sh
 
 # Expose Port 80 (The public port Render uses)
 EXPOSE 80
 
-# Start everything
+# Use startup script that handles both processes
 CMD ["/app/start.sh"]
