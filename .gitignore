@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.pytest_cache/
+Chronicles-Engine/backend/logs/
+
+# Secrets & Local Config
+.env
+Chronicles-Engine/backend/.env
+
+# Local Database (Railway will use its own volume)
+Chronicles-Engine/backend/chronicles.db
+Chronicles-Engine/backend/audio/
+Chronicles-Engine/backend/cache/
+
+# OS
+.DS_Store
+Thumbs.db

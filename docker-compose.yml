@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./Chronicles-Engine/backend
+    container_name: chronicles-backend
+    ports:
+      - "2000:2000"
+    env_file:
+      - ./Chronicles-Engine/backend/.env
+    volumes:
+      # Bind mount the database so your host file stays fully updated
+      - ./Chronicles-Engine/backend/chronicles.db:/app/chronicles.db
+      # Bind mount audio and cache directories so files persist locally
+      - ./Chronicles-Engine/backend/audio:/app/audio
+      - ./Chronicles-Engine/backend/cache:/app/cache
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./Chronicles-Frontend
+    container_name: chronicles-frontend
+    ports:
+      # Expose Nginx on port 8000
+      - "8000:80"
+    volumes:
+      - ./Chronicles-Frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+    restart: unless-stopped

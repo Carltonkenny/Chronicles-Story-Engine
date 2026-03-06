@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./Chronicles-Engine/backend
+    container_name: chronicles-backend-prod
+    environment:
+      - POLLINATIONS_API_KEY=${POLLINATIONS_API_KEY}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+    volumes:
+      - chronicles-data:/app
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./Chronicles-Frontend
+    container_name: chronicles-frontend-prod
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  chronicles-data:
