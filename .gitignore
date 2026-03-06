@@ -14,10 +14,11 @@ Chronicles-Engine/backend/logs/
 .env
 Chronicles-Engine/backend/.env
 
-# Local Database (Railway will use its own volume)
+# Local Database & Volatile Data
 Chronicles-Engine/backend/chronicles.db
-Chronicles-Engine/backend/audio/
-Chronicles-Engine/backend/cache/
+Chronicles-Engine/backend/logs/ 
+**/audio_cache/
+**/__pycache__/
 
 # OS
 .DS_Store
