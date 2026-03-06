@@ -17,6 +17,7 @@ from prompts import STORY_PLANNER_PROMPT, STORY_WRITER_PROMPT, LLM_OUTPUT_INSTRU
 from schemas import StoryRequest, StoryOutput
 from tools import get_wikipedia_summary, scan_for_stereotypes
 from json_utils import extract_and_repair_json
+from db_service import db_service
 
 from logger_config import chain_logger as logger
 
@@ -386,6 +387,9 @@ async def generate_story(request: StoryRequest) -> StoryOutput:
     if flagged:
         logger.info(f"Skipping cache for flagged story (key {cache_key[:8]}...)")
     else:
+        # Save to permanent storage (Supabase) if configured
+        await db_service.save_story(request, result, cache_key)
+        
         if len(_story_cache) >= STORY_CACHE_MAX_SIZE:
             oldest_key = next(iter(_story_cache))
             del _story_cache[oldest_key]
