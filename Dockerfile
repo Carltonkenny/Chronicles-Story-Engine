@@ -22,8 +22,8 @@ COPY Chronicles-Frontend/ /usr/share/nginx/html/
 # Use our custom Nginx config
 COPY Chronicles-Frontend/nginx.conf /etc/nginx/sites-available/default
 
-# Create a startup script
-RUN echo "#!/bin/bash\nnginx\ncd /app/backend && uvicorn main:app --host 0.0.0.0 --port 2000" > /app/start.sh
+# Create a startup script that waits for backend
+RUN echo "#!/bin/bash\ncd /app/backend && uvicorn main:app --host 0.0.0.0 --port 2000 & \nsleep 5\nnginx -g 'daemon off;'" > /app/start.sh
 RUN chmod +x /app/start.sh
 
 # Expose Port 80 (The public port Render uses)
