@@ -116,7 +116,7 @@ app.add_middleware(
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
-@app.get("/")
+@app.get("/", methods=["GET", "HEAD"])
 async def root():
     """Health check endpoint."""
     return {
